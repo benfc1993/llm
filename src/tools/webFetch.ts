@@ -1,7 +1,7 @@
 import { WebFetchRequest } from "ollama";
 import { ToolConf } from "../types";
-import { stdout } from "node:process";
 import Firecrawl from "firecrawl";
+import { userPermission } from "../lib/userPermision";
 
 export const webFetch: ToolConf = {
   config: {
@@ -18,9 +18,14 @@ export const webFetch: ToolConf = {
       },
     },
   },
-  function: (args: WebFetchRequest) => {
-    stdout.write(`Fetching ${args.url}`);
-    const fc = new Firecrawl();
-    return fc.scrape(args.url);
+  function: async (args: WebFetchRequest) => {
+    const permission = await userPermission(`Can I fetch from ${args.url}?`);
+    if (!permission) return `User has forbidden fetching ${args.url}`;
+    try {
+      const fc = new Firecrawl();
+      return fc.scrape(args.url);
+    } catch (e) {
+      return e;
+    }
   },
 };

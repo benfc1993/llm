@@ -6,11 +6,13 @@ import { readFile } from "./readFile";
 import { ripgrep } from "./ripgrep";
 import { webFetch } from "./webFetch";
 import { webSearch } from "./webSearch";
+import { writeFile } from "./writeFile";
 
 export const tools = {
   webSearch,
   webFetch,
   readFile,
+  writeFile,
   findDir,
   findFile,
   ripgrep,

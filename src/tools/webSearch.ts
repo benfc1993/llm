@@ -30,14 +30,20 @@ export const webSearch: ToolConf = {
     return fc.search(args.query, {
       sources: ["web"],
       limit: 3,
-      includeDomains: [
-        "reddit.com",
+      excludeDomains: [
+        "foxnews.com",
+        "thetimes.com",
+        "thesun.co.uk",
+        "dailymail.com",
+        "express.co.uk",
+      ],
+      /* includeDomains: [
         "guardian.co.uk",
         "bbc.co.uk",
         "stackoverflow.com",
         "nextjs.dev",
         "hacker-news.com",
-      ],
+      ], */
     });
   },
 };
