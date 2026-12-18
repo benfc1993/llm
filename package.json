@@ -13,14 +13,17 @@
   "license": "ISC",
   "packageManager": "pnpm@10.24.0",
   "dependencies": {
-    "esbuild": "^0.28.2",
-    "firecrawl": "^4.58.0",
+    "@mozilla/readability": "^0.6.0",
+    "dompurify": "^3.5.1",
+    "jsdom": "^31.3.0",
     "ollama": "^0.6.4",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11"
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }
