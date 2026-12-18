@@ -1,4 +1,4 @@
-[ ] Write file function
+[x] Write file function
 [ ] clear context interaction
 [ ] user interrupt
 [ ] beautify
