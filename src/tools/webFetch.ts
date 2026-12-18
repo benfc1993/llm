@@ -1,6 +1,9 @@
 import { WebFetchRequest } from "ollama";
 import { ToolConf } from "../types";
-import Firecrawl from "firecrawl";
+import { JSDOM } from "jsdom";
+import { Readability } from "@mozilla/readability";
+import createDomPurify from "dompurify";
+import { writeFile } from "node:fs/promises";
 import { userPermission } from "../lib/userPermision";
 
 export const webFetch: ToolConf = {
@@ -21,11 +24,18 @@ export const webFetch: ToolConf = {
   function: async (args: WebFetchRequest) => {
     const permission = await userPermission(`Can I fetch from ${args.url}?`);
     if (!permission) return `User has forbidden fetching ${args.url}`;
-    try {
-      const fc = new Firecrawl();
-      return fc.scrape(args.url);
-    } catch (e) {
-      return e;
-    }
+
+    const rawHTML = await fetch(args.url).then((res) => res.text());
+    writeFile(`test.html`, rawHTML);
+    const DOMPurify = createDomPurify(new JSDOM("").window);
+    const clean = DOMPurify.sanitize(rawHTML, { USE_PROFILES: { html: true } });
+
+    const doc = new JSDOM(clean, {
+      url: args.url,
+    });
+
+    const reader = new Readability(doc.window.document);
+    const article = reader.parse();
+    return article?.textContent;
   },
 };
