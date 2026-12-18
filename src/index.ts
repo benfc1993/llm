@@ -25,7 +25,7 @@ const ctx: {
   addMessage(message: Message) {
     this.messages.push(message);
   },
-  client: new Ollama(),
+  client: new Ollama({ host: "192.168.50.211:11434" }),
   done: false,
 };
 
