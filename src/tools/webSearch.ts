@@ -1,4 +1,3 @@
-import Firecrawl from "firecrawl";
 import { WebSearchRequest } from "ollama";
 import { stdout } from "node:process";
 import { ToolConf } from "../types";
