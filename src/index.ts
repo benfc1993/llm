@@ -10,26 +10,9 @@ import {
 } from "ollama";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { webSearch } from "./tools/webSearch";
-import { webFetch } from "./tools/webFetch";
-import { fileRead } from "./tools/fileRead";
-import { ripgrep } from "./tools/ripgrep";
-import { exit } from "./tools/exit";
-import { findDir } from "./tools/findDir";
-import { findFile } from "./tools/findFile";
-import { ls } from "./tools/ls";
 import { writeFile } from "node:fs/promises";
+import { tools } from "./tools";
 
-const tools = {
-  webSearch,
-  webFetch,
-  fileRead,
-  findDir,
-  findFile,
-  ripgrep,
-  ls,
-  exit,
-};
 const ctx: {
   _model: null | string;
   messages: Message[];
@@ -194,8 +177,6 @@ async function chat() {
     writeFile("out.json", JSON.stringify(ctx.messages));
     if (ctx.done) break;
   }
-
-  ctx.messages = [];
 
   return query();
 }

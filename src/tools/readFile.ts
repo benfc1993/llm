@@ -5,7 +5,7 @@ import z from "zod";
 const argsSchema = z.object({ filePath: z.string() });
 type Args = z.output<typeof argsSchema>;
 
-export const fileRead: ToolConf = {
+export const readFile: ToolConf = {
   config: {
     type: "function",
     function: {
