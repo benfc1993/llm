@@ -41,7 +41,7 @@ export const findDir: ToolConf = {
     try {
       console.log(args);
       const { stdout } = await exec(
-        `find ${data.rootPath} \\( -name Library -o -name ".Trash" -o -name "node_modules" \\) -prune -o -name '${data.dirPattern}' -type d -print`,
+        `find ${data.rootPath} \\( -name Library -o -name ".*" -o -name "node_modules" \\) -prune -o -name '${data.dirPattern}' -type d -print`,
       );
       return stdout;
     } catch (e) {

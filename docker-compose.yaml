@@ -1,0 +1,7 @@
+services:
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    shm_size: "1gb"
+    env_file: .env
+    ports:
+      - 11235:11235

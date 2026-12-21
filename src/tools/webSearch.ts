@@ -1,5 +1,4 @@
-import Firecrawl from "firecrawl";
-import { WebSearchRequest } from "ollama";
+import { Ollama, WebSearchRequest } from "ollama";
 import { stdout } from "node:process";
 import { ToolConf } from "../types";
 
@@ -23,27 +22,53 @@ export const webSearch: ToolConf = {
       },
     },
   },
-  function: (args: WebSearchRequest) => {
+  function: async (args: WebSearchRequest) => {
     stdout.write("Searching the web...");
     console.log("searching for: %s", args.query);
-    const fc = new Firecrawl();
-    return fc.search(args.query, {
-      sources: ["web"],
-      limit: 3,
-      excludeDomains: [
-        "foxnews.com",
-        "thetimes.com",
-        "thesun.co.uk",
-        "dailymail.com",
-        "express.co.uk",
-      ],
-      /* includeDomains: [
-        "guardian.co.uk",
-        "bbc.co.uk",
-        "stackoverflow.com",
-        "nextjs.dev",
-        "hacker-news.com",
-      ], */
+
+    const { query } = args;
+
+    const res = await fetch("http://localhost:11235/crawl", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${process.env.CRAWL4AI_API_TOKEN}`,
+      },
+      body: JSON.stringify({
+        urls: [`https://www.duckduckgo.com/search?q=${query}`],
+        f: "llm",
+        q: `Create a list of urls to visit to get more information about: ${query}`,
+        processor: "ollama/nomic-embed-text:latest",
+        base_url: "http://localhost:11434",
+        crawler_config: {
+          type: "CrawlerRunConfig",
+          params: {
+            cache_mode: "bypass",
+            wait_for: "css:.js-react-sidebar",
+          },
+        },
+      }),
     });
+
+    const json = await res.json();
+    const md = json.results[0].markdown.raw_markdown;
+
+    /* const o = new Ollama();
+    const links = await o.chat({
+      stream: false,
+      model: "nomic-embed-text:latest",
+      messages: [
+        {
+          role: "server",
+          content: `The internet has been searched for:'${args.query}', you must pull only the search results from the response: ${md}`,
+        },
+      ],
+    }); */
+
+    /* console.log(links.message.content); */
+    console.log(md);
+
+    const results = md.slice(md.indexOf("  2. "), md.indexOf("  11. "));
+    return md;
   },
 };

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { ToolConf } from "../types";
 import z from "zod";
-import { userPermission } from "../lib/userPermision";
+import { userPermission } from "../lib/userPermission";
 
 const argsSchema = z.object({ filePath: z.string() });
 type Args = z.output<typeof argsSchema>;
