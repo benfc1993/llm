@@ -4,9 +4,7 @@ import { stdout } from 'node:process'
 import { ctx, Status } from '..'
 import { tools } from '../tools'
 import { checkCompletion } from './checkCompletion'
-import { writeFile } from 'node:fs/promises'
 import { cont } from '../cli/query'
-import path from 'node:path'
 import { saveMessages } from './saveMessages'
 
 export async function processQuery() {

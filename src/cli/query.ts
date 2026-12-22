@@ -8,6 +8,7 @@ import { saveMessages } from '../llm/saveMessages'
 export async function query() {
   ctx.client.abort()
   ctx.query.messages = []
+  ctx.interrupt = false
   saveMessages()
 
   const response = await prompts(
@@ -20,6 +21,7 @@ export async function query() {
       onSubmit: () => (ctx.query.status = Status.Running),
       onCancel: () => {
         ctx.query.status = Status.New
+        ctx.signal()
         console.log('Bye')
       },
     },
@@ -37,6 +39,7 @@ export async function query() {
 }
 
 export async function cont() {
+  ctx.interrupt = false
   const response = await prompts(
     {
       type: 'text',
@@ -49,6 +52,7 @@ export async function cont() {
       },
       onCancel: () => {
         ctx.query.status = Status.Paused
+        ctx.signal()
         return
       },
     },

@@ -30,9 +30,5 @@ export async function submit(
   )
   const res = await ctx.client.chat(opts)
 
-  if (options?.stream) {
-    ctx.signal = res.abort
-  }
-
   return res
 }

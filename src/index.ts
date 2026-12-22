@@ -41,6 +41,9 @@ export const ctx: Context = {
     status: Status.New,
   },
   signal() {
+    try {
+      this.client.abort()
+    } catch {}
     this.interrupt = true
   },
   interrupt: false,
