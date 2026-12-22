@@ -1,57 +1,57 @@
-import { Ollama, WebSearchRequest } from "ollama";
-import { stdout } from "node:process";
-import { ToolConf } from "../types";
+import { Ollama, WebSearchRequest } from 'ollama'
+import { stdout } from 'node:process'
+import { ToolConf } from '../types'
 
 export const webSearch: ToolConf = {
   config: {
-    type: "function",
+    type: 'function',
     function: {
-      name: "webSearch",
-      description: "Performs a web search for the given query.",
+      name: 'webSearch',
+      description: 'Performs a web search for the given query.',
       parameters: {
-        type: "object",
+        type: 'object',
         properties: {
-          query: { type: "string", description: "Search query string." },
+          query: { type: 'string', description: 'Search query string.' },
           max_results: {
-            type: "number",
+            type: 'number',
             description:
-              "The maximum number of results to return per query (default 3).",
+              'The maximum number of results to return per query (default 3).',
           },
         },
-        required: ["query"],
+        required: ['query'],
       },
     },
   },
   function: async (args: WebSearchRequest) => {
-    stdout.write("Searching the web...");
-    console.log("searching for: %s", args.query);
+    stdout.write('Searching the web...')
+    console.log('searching for: %s', args.query)
 
-    const { query } = args;
+    const { query } = args
 
-    const res = await fetch("http://localhost:11235/crawl", {
-      method: "POST",
+    const res = await fetch('http://localhost:11235/crawl', {
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
         Authorization: `Bearer ${process.env.CRAWL4AI_API_TOKEN}`,
       },
       body: JSON.stringify({
         urls: [`https://www.duckduckgo.com/search?q=${query}`],
-        f: "llm",
+        f: 'llm',
         q: `Create a list of urls to visit to get more information about: ${query}`,
-        processor: "ollama/nomic-embed-text:latest",
-        base_url: "http://localhost:11434",
+        processor: 'ollama/nomic-embed-text:latest',
+        base_url: 'http://localhost:11434',
         crawler_config: {
-          type: "CrawlerRunConfig",
+          type: 'CrawlerRunConfig',
           params: {
-            cache_mode: "bypass",
-            wait_for: "css:.js-react-sidebar",
+            cache_mode: 'bypass',
+            wait_for: 'css:.js-react-sidebar',
           },
         },
       }),
-    });
+    })
 
-    const json = await res.json();
-    const md = json.results[0].markdown.raw_markdown;
+    const json = await res.json()
+    const md = json.results[0].markdown.raw_markdown
 
     /* const o = new Ollama();
     const links = await o.chat({
@@ -66,9 +66,8 @@ export const webSearch: ToolConf = {
     }); */
 
     /* console.log(links.message.content); */
-    console.log(md);
 
-    const results = md.slice(md.indexOf("  2. "), md.indexOf("  11. "));
-    return md;
+    /* const results = md.slice(md.indexOf('  2. '), md.indexOf('  11. ')) */
+    return md
   },
-};
+}

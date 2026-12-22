@@ -1,5 +1,5 @@
-import { SystemOneChoiceAnswer } from "ollama";
-import { ctx } from "..";
+import { SystemOneChoiceAnswer } from 'ollama'
+import { ctx } from '..'
 
 export async function router(
   instructions: string,
@@ -8,14 +8,14 @@ export async function router(
   const res = await ctx.client.systemone({
     questions: {
       complete: {
-        type: "choice",
+        type: 'choice',
         criteria: options,
         instructions,
       },
     },
     model: ctx.models.decision,
     state: JSON.stringify(ctx.query.messages.concat()),
-  });
+  })
 
-  return (res.answers.complete as SystemOneChoiceAnswer).choice;
+  return (res.answers.complete as SystemOneChoiceAnswer).choice
 }

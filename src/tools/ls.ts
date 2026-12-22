@@ -1,45 +1,44 @@
-import { exec } from "../lib/exec";
-import { ToolConf } from "../types";
-import z from "zod";
+import { exec } from '../lib/exec'
+import { ToolConf } from '../types'
+import z from 'zod'
 
 const argsSchema = z.object({
   path: z.string(),
   flags: z.string().optional(),
-});
-type Args = z.output<typeof argsSchema>;
+})
+type Args = z.output<typeof argsSchema>
 
 export const ls: ToolConf = {
   config: {
-    type: "function",
+    type: 'function',
     function: {
-      name: "ls",
-      description: "list files and directories at a given path",
+      name: 'ls',
+      description: 'list files and directories at a given path',
       parameters: {
-        type: "object",
+        type: 'object',
         properties: {
           flags: {
-            type: "string",
-            description: "optional flags to add to the ls command",
+            type: 'string',
+            description: 'optional flags to add to the ls command',
           },
           path: {
-            type: "string",
-            description: "path to list files",
+            type: 'string',
+            description: 'path to list files',
           },
         },
-        required: ["path"],
+        required: ['path'],
       },
     },
   },
   function: async (args: Args) => {
-    let flagString = args.flags ?? "";
+    let flagString = args.flags ?? ''
 
-    if (flagString && !flagString.startsWith("-"))
-      flagString = "-" + flagString;
+    if (flagString && !flagString.startsWith('-')) flagString = '-' + flagString
 
     try {
-      return await exec(`ls ${flagString} ${args.path} 2>/dev/null`);
+      return await exec(`ls ${flagString} ${args.path} 2>/dev/null`)
     } catch (e) {
-      return e;
+      return e
     }
   },
-};
+}

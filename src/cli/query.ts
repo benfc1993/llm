@@ -1,72 +1,75 @@
-import prompts from "prompts";
-import { ctx, Status } from "..";
-import { menu } from "./menu";
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { stdout } from "node:process";
-import { processQuery } from "../llm/processQuery";
+import prompts from 'prompts'
+import { ctx, Status } from '..'
+import { menu } from './menu'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { stdout } from 'node:process'
+import { processQuery } from '../llm/processQuery'
+import { writeFile } from 'node:fs/promises'
 
 export async function query() {
-  ctx.client.abort();
-  ctx.query.messages = [];
-  const serverPrompt = readFileSync(
-    path.join(__dirname, "../prompts/server.md"),
-    "utf8",
-  );
+  ctx.client.abort()
+  ctx.query.messages = []
+  writeFile(path.join(process.cwd(), 'out.json'), '[]')
 
-  ctx.query.messages.push({ role: "server", content: serverPrompt });
+  const serverPrompt = readFileSync(
+    path.join(process.cwd(), 'prompts/server.md'),
+    'utf8',
+  )
+
+  ctx.query.messages.push({ role: 'server', content: serverPrompt })
 
   const response = await prompts(
     {
-      type: "text",
-      name: "value",
-      message: "How can I help?",
+      type: 'text',
+      name: 'value',
+      message: 'How can I help?',
     },
     {
       onSubmit: () => (ctx.query.status = Status.Running),
       onCancel: () => {
-        ctx.query.status = Status.New;
-        console.log("Bye");
+        ctx.query.status = Status.New
+        console.log('Bye')
       },
     },
-  );
+  )
 
-  ctx.addMessage({ role: "user", content: response.value });
+  ctx.addMessage({ role: 'user', content: response.value })
 
-  stdout.write("\n");
+  stdout.write('\n')
 
   if (ctx.query.status === Status.New) {
-    ctx.query.messages = [];
-    return menu();
+    ctx.query.messages = []
+    return menu()
   }
-  processQuery();
+  processQuery()
 }
 
 export async function cont() {
   const response = await prompts(
     {
-      type: "text",
-      name: "value",
-      message: ">",
+      type: 'text',
+      name: 'value',
+      message: '>',
     },
     {
       onSubmit() {
-        ctx.query.status = Status.Running;
+        ctx.query.status = Status.Running
       },
       onCancel: () => {
-        console.log("Bye");
-        ctx.query.status = Status.Paused;
+        ctx.query.status = Status.Paused
+        return
       },
     },
-  );
-
-  ctx.addMessage({ role: "user", content: response.value });
-
-  stdout.write("\n");
+  )
 
   if (ctx.query.status === Status.Paused) {
-    return menu();
+    return menu()
   }
 
-  processQuery();
+  ctx.addMessage({ role: 'user', content: response.value })
+
+  stdout.write('\n')
+
+  processQuery()
 }
