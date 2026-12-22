@@ -1,6 +1,6 @@
 import { Message, Ollama } from 'ollama'
 import { menu } from './cli/menu'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 export enum Status {
@@ -24,6 +24,9 @@ export const ctx: {
     status: Status
   }
   signal: (() => void) | null
+  files: {
+    out: string
+  }
 } = {
   _model: 'qwen3.5:9b',
   get models() {
@@ -36,12 +39,15 @@ export const ctx: {
   addMessage(message: Message) {
     this.query.messages.push(message)
   },
-  client: new Ollama({ host: '192.168.50.211:11434' }),
+  client: new Ollama({ host: process.env.HOST }),
   query: {
     messages: [],
     status: Status.New,
   },
   signal: null,
+  files: {
+    out: path.join(process.cwd(), 'out.json'),
+  },
 }
 
 process.on('SIGINT', interupt)
@@ -59,9 +65,9 @@ function interupt() {
 }
 
 async function main() {
-  ctx.query.messages = JSON.parse(
-    readFileSync(path.join(process.cwd(), 'out.json'), 'utf8'),
-  )
+  if (existsSync(ctx.files.out))
+    ctx.query.messages = JSON.parse(readFileSync(ctx.files.out, 'utf8'))
+
   if (ctx.query.messages.length) ctx.query.status = Status.Paused
   await menu()
 }
