@@ -31,6 +31,8 @@ export const ls: ToolConf = {
     },
   },
   function: async (args: Args) => {
+    console.log(`ls ${args.flags} ${args.path}`)
+
     let flagString = args.flags ?? ''
 
     if (flagString && !flagString.startsWith('-')) flagString = '-' + flagString

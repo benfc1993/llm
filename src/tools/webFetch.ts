@@ -1,5 +1,6 @@
 import { WebFetchRequest } from 'ollama'
 import { ToolConf } from '../types'
+import z from 'zod'
 
 export const webFetch: ToolConf = {
   config: {
@@ -17,6 +18,9 @@ export const webFetch: ToolConf = {
     },
   },
   function: async (args: WebFetchRequest) => {
+    const { success, data, error } = z.url().safeParse(args.url)
+    if (!success) return error.message
+    console.log(data)
     /* const permission = await userPermission(`Can I fetch from ${args.url}?`); */
     /* if (!permission) return `User has forbidden fetching ${args.url}`; */
 
@@ -27,7 +31,7 @@ export const webFetch: ToolConf = {
         Authorization: `Bearer ${process.env.CRAWL4AI_API_TOKEN}`,
       },
       body: JSON.stringify({
-        url: args.url,
+        url: data,
         f: 'raw',
         browser_config: {
           type: 'browserConfig',

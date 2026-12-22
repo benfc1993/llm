@@ -1,11 +1,11 @@
 import { Message, Ollama } from 'ollama'
 import { menu } from './cli/menu'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { Context } from './types'
 import { getSystemPrompt } from './llm/getSystemPrompt'
 import { loadMessages } from './llm/saveMessages'
-import { submit } from './llm/submit'
+import { shutdown } from './llm/shutdown'
 
 export enum Status {
   New,
@@ -60,7 +60,8 @@ function interupt() {
       return
     }
   }
-  submit({ keep_alive: 0 })
+  shutdown()
+  process.exit(0)
 }
 
 async function main() {
