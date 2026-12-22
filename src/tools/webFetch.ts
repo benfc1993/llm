@@ -20,7 +20,7 @@ export const webFetch: ToolConf = {
     /* const permission = await userPermission(`Can I fetch from ${args.url}?`); */
     /* if (!permission) return `User has forbidden fetching ${args.url}`; */
 
-    const res = await fetch('http://localhost:11235/md', {
+    const res = await fetch(`http://${process.env.HOST}:11235/md`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

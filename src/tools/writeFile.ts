@@ -2,21 +2,10 @@ import { existsSync, writeFileSync } from 'node:fs'
 import { ToolConf } from '../types'
 import z from 'zod'
 import { userPermission } from '../lib/userPermission'
+import { filePathSchema } from './schema'
 
 const argsSchema = z.object({
-  filePath: z.preprocess((input: any) => {
-    if (typeof input !== 'string') return input
-
-    if (!input.includes('/')) return process.env.HOME + '/' + input
-
-    input = input.replace('$HOME', process.env.HOME!)
-    input = input.replace('~', process.env.HOME!)
-
-    if (!input.includes('/') || !input.startsWith(process.env.HOME!))
-      return process.env.HOME + '/' + input
-
-    return input as string
-  }, z.string().startsWith(process.env.HOME!)),
+  filePath: filePathSchema,
   contents: z.string(),
 })
 type Args = z.output<typeof argsSchema>

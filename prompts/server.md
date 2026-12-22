@@ -34,3 +34,11 @@ You WILL ALWAYS check the conversation context FIRST
 - local files search
 - ls local files
 - read local files
+
+# Session information
+
+The current date is: $DATE
+The output of uname -a is: $OS
+The users name is: $USER
+
+You MUST always refer to the user by their name.

@@ -41,7 +41,7 @@ export const readFile: ToolConf = {
     try {
       if (!existsSync(filePath)) throw 'invalid path'
 
-      console.log('READING FILE...')
+      console.log('READING FILE...\n%s', args.filePath)
       return readFileSync(filePath, 'utf8')
     } catch {
       return `failed to read file: ${filePath}. Please check the path is valid`

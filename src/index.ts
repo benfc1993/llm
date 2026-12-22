@@ -2,6 +2,10 @@ import { Message, Ollama } from 'ollama'
 import { menu } from './cli/menu'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
+import { Context } from './types'
+import { getSystemPrompt } from './llm/getSystemPrompt'
+import { loadMessages } from './llm/saveMessages'
+import { submit } from './llm/submit'
 
 export enum Status {
   New,
@@ -10,24 +14,7 @@ export enum Status {
   Done,
 }
 
-export const ctx: {
-  _model: string
-  models: {
-    textEmbed: string
-    decision: string
-    chat: string
-  }
-  addMessage: (message: Message) => void
-  client: Ollama
-  query: {
-    messages: Message[]
-    status: Status
-  }
-  signal: (() => void) | null
-  files: {
-    out: string
-  }
-} = {
+export const ctx: Context = {
   _model: 'qwen3.5:9b',
   get models() {
     return {
@@ -37,16 +24,28 @@ export const ctx: {
     }
   },
   addMessage(message: Message) {
-    this.query.messages.push(message)
+    this.query._messages.push(message)
   },
-  client: new Ollama({ host: process.env.HOST }),
+  client: new Ollama({
+    host: (process.env.HOST ?? 'http://localhost') + ':11434',
+  }),
+  systemPrompt: { role: 'server', content: '' },
   query: {
-    messages: [],
+    _messages: [],
+    get messages() {
+      return [ctx.systemPrompt].concat(this._messages)
+    },
+    set messages(messages: Message[]) {
+      this._messages = messages
+    },
     status: Status.New,
   },
-  signal: null,
+  signal() {
+    this.interrupt = true
+  },
+  interrupt: false,
   files: {
-    out: path.join(process.cwd(), 'out.json'),
+    out: path.join(process.cwd(), 'messages.log'),
   },
 }
 
@@ -61,12 +60,13 @@ function interupt() {
       return
     }
   }
-  process.exit(0)
+  submit({ keep_alive: 0 })
 }
 
 async function main() {
-  if (existsSync(ctx.files.out))
-    ctx.query.messages = JSON.parse(readFileSync(ctx.files.out, 'utf8'))
+  ctx.systemPrompt = await getSystemPrompt()
+
+  if (existsSync(ctx.files.out)) ctx.query.messages = loadMessages()
 
   if (ctx.query.messages.length) ctx.query.status = Status.Paused
   await menu()

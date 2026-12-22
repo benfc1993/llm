@@ -1,23 +1,14 @@
 import prompts from 'prompts'
 import { ctx, Status } from '..'
 import { menu } from './menu'
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
 import { stdout } from 'node:process'
 import { processQuery } from '../llm/processQuery'
-import { writeFile } from 'node:fs/promises'
+import { saveMessages } from '../llm/saveMessages'
 
 export async function query() {
   ctx.client.abort()
   ctx.query.messages = []
-  writeFile(path.join(process.cwd(), 'out.json'), '[]')
-
-  const serverPrompt = readFileSync(
-    path.join(process.cwd(), 'prompts/server.md'),
-    'utf8',
-  )
-
-  ctx.query.messages.push({ role: 'server', content: serverPrompt })
+  saveMessages()
 
   const response = await prompts(
     {

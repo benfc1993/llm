@@ -7,6 +7,7 @@ import { checkCompletion } from './checkCompletion'
 import { writeFile } from 'node:fs/promises'
 import { cont } from '../cli/query'
 import path from 'node:path'
+import { saveMessages } from './saveMessages'
 
 export async function processQuery() {
   while (true) {
@@ -15,6 +16,11 @@ export async function processQuery() {
     let toolCalls: ToolCall[] = []
 
     for await (const chunk of res) {
+      if (ctx.interrupt) {
+        res.abort()
+        ctx.interrupt = false
+        break
+      }
       if (chunk.message.content) {
         content += chunk.message.content
         stdout.write(chunk.message.content)
@@ -41,13 +47,14 @@ export async function processQuery() {
       continue
     }
 
-    /* ctx.signal = null */
+    if (ctx.interrupt) {
+      ctx.interrupt = false
+      break
+    }
 
     await checkCompletion()
-    writeFile(
-      path.join(process.cwd(), 'out.json'),
-      JSON.stringify(ctx.query.messages),
-    )
+    saveMessages()
+
     if (ctx.query.status === Status.Done) {
       process.stdout.write('\n')
       break

@@ -1,4 +1,4 @@
-import { Ollama, WebSearchRequest } from 'ollama'
+import { WebSearchRequest } from 'ollama'
 import { stdout } from 'node:process'
 import { ToolConf } from '../types'
 
@@ -28,7 +28,7 @@ export const webSearch: ToolConf = {
 
     const { query } = args
 
-    const res = await fetch('http://localhost:11235/crawl', {
+    const res = await fetch(`http://${process.env.HOST}:11235/crawl`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -49,6 +49,8 @@ export const webSearch: ToolConf = {
         },
       }),
     })
+
+    if (!res.ok) return res.statusText
 
     const json = await res.json()
     const md = json.results[0].markdown.raw_markdown

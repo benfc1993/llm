@@ -11,6 +11,8 @@ export async function menu(): Promise<void> {
     Model,
   }
 
+  await shutdown()
+
   const choices = [
     { title: 'query', value: Options.Query },
     { title: 'model', value: Options.Model },
