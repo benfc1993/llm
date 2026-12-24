@@ -28,27 +28,30 @@ export const webSearch: ToolConf = {
 
     const { query } = args
 
-    const res = await fetch(`http://${process.env.HOST}:11235/crawl`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.CRAWL4AI_API_TOKEN}`,
-      },
-      body: JSON.stringify({
-        urls: [`https://www.duckduckgo.com/search?q=${query}`],
-        f: 'llm',
-        q: `Create a list of urls to visit to get more information about: ${query}`,
-        processor: 'ollama/nomic-embed-text:latest',
-        base_url: 'http://localhost:11434',
-        crawler_config: {
-          type: 'CrawlerRunConfig',
-          params: {
-            cache_mode: 'bypass',
-            wait_for: 'css:.js-react-sidebar',
-          },
+    const res = await fetch(
+      `http://${process.env.HOST ?? 'localhost'}:11235/crawl`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${process.env.CRAWL4AI_API_TOKEN}`,
         },
-      }),
-    })
+        body: JSON.stringify({
+          urls: [`https://www.duckduckgo.com/search?q=${query}`],
+          f: 'llm',
+          q: `Create a list of urls to visit to get more information about: ${query}`,
+          processor: 'ollama/nomic-embed-text:latest',
+          base_url: 'http://localhost:11434',
+          crawler_config: {
+            type: 'CrawlerRunConfig',
+            params: {
+              cache_mode: 'bypass',
+              wait_for: 'css:.js-react-sidebar',
+            },
+          },
+        }),
+      },
+    )
 
     if (!res.ok) return res.statusText
 

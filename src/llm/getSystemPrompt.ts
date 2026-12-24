@@ -8,7 +8,7 @@ export async function getSystemPrompt() {
     OS: (await exec('uname -a')).stdout,
   })
   const raw = readFileSync(
-    path.join(process.cwd(), 'prompts/server-new.md'),
+    path.join(process.env.CWD ?? process.cwd(), 'prompts/server-new.md'),
     'utf8',
   )
   const withEnv = raw.replaceAll(

@@ -1,6 +1,6 @@
 {
   "main": "./bundle/index.js",
-  "output": "./bin/llm-search",
+  "output": "./bin/llm-client",
   "disableExperimentalSEAWarning": true,
   "execArgv": ["--no-warnings", "--max-old-space-size=4096"],
   "vfs": true

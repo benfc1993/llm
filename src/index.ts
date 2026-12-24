@@ -1,3 +1,8 @@
+const bin_dir_index = process.env._?.lastIndexOf('/')
+
+process.env.CWD = process.env._?.slice(0, bin_dir_index)
+console.log(process.env.CWD)
+
 import { Message, Ollama } from 'ollama'
 import { menu } from './cli/menu'
 import { existsSync } from 'node:fs'

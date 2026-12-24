@@ -7,7 +7,7 @@
     "dev": "eval `./env.sh .env` && tsx ./src/index.ts",
     "old-bundle": "esbuild ./src/index.ts --external:jsdom --format=cjs --outfile=bundle/index.js --bundle --platform=node",
     "bundle": "node esbuild.js",
-    "build": "./build.sh"
+    "build": "./scripts/build.sh"
   },
   "keywords": [],
   "author": "",

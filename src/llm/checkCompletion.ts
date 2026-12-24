@@ -4,12 +4,11 @@ import { submit } from './submit'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-const prompt = readFileSync(
-  path.join(process.cwd(), 'prompts/completion.md'),
-  'utf8',
-)
-
 export async function checkCompletion() {
+  const prompt = readFileSync(
+    path.join(process.env.CWD ?? process.cwd(), './prompts/completion.md'),
+    'utf8',
+  )
   const res = await submit({
     think: false,
     tools: [],
@@ -17,16 +16,6 @@ export async function checkCompletion() {
       {
         role: 'system',
         content: prompt,
-        /*  content: `Have you completed the task provided to you by the user? 
-		If there was no task the answer is yes but you must be 100% sure there was no task. 
-			You must be sure you have completed all parts of the task.
-
-			If you have NOT provided an answer to the user then the answer is no. Providing back an answer or finishing a task is critical to your success.
-
-			Have you made all of the tool calls you need to based on your last response? Make sure you have finished any work you set out to do.
-
-			return a json object in the format { "done": boolean, reason: string }.`,
-      */
       },
     ]),
     stream: true,
